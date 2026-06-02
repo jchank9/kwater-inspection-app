@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>시설 점검 결과 입력 시스템</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Malgun Gothic', '맑은 고딕', sans-serif;
+      background: #f0f4f8;
+      color: #2d3748;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1a56a0, #2d7dd2);
+      color: white;
+      padding: 20px 40px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    header h1 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    header p {
+      font-size: 13px;
+      opacity: 0.85;
+      margin-top: 4px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 32px auto;
+      padding: 0 20px;
+    }
+
+    /* ── 입력 폼 카드 ── */
+    .card {
+      background: white;
+      border-radius: 10px;
+      padding: 32px 36px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      margin-bottom: 28px;
+    }
+
+    .card h2 {
+      font-size: 16px;
+      font-weight: 700;
+      color: #1a56a0;
+      margin-bottom: 24px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px 28px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group.full-width {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #4a5568;
+    }
+
+    label .required {
+      color: #e53e3e;
+      margin-left: 3px;
+    }
+
+    label .optional {
+      font-weight: 400;
+      color: #a0aec0;
+      font-size: 12px;
+      margin-left: 4px;
+    }
+
+    select, input[type="text"], input[type="date"], textarea {
+      padding: 9px 12px;
+      border: 1.5px solid #cbd5e0;
+      border-radius: 6px;
+      font-size: 14px;
+      font-family: inherit;
+      color: #2d3748;
+      background: #fafafa;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+
+    select:focus, input:focus, textarea:focus {
+      border-color: #2d7dd2;
+      box-shadow: 0 0 0 3px rgba(45, 125, 210, 0.15);
+      background: white;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    /* 이상유무 라디오 */
+    .radio-group {
+      display: flex;
+      gap: 16px;
+      padding: 8px 0;
+    }
+
+    .radio-group label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 500;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .radio-group input[type="radio"] {
+      width: 17px;
+      height: 17px;
+      accent-color: #2d7dd2;
+      cursor: pointer;
+    }
+
+    .radio-group label.normal { color: #276749; }
+    .radio-group label.abnormal { color: #c53030; }
+
+    /* 제출 버튼 */
+    .btn-submit {
+      margin-top: 24px;
+      width: 100%;
+      padding: 13px;
+      background: linear-gradient(135deg, #1a56a0, #2d7dd2);
+      color: white;
+      font-size: 15px;
+      font-weight: 700;
+      border: none;
+      border-radius: 7px;
+      cursor: pointer;
+      letter-spacing: 0.3px;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    .btn-submit:hover { opacity: 0.92; }
+    .btn-submit:active { transform: scale(0.99); }
+    .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* 알림 메시지 */
+    .alert {
+      padding: 14px 18px;
+      border-radius: 7px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-top: 16px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .alert.success {
+      background: #f0fff4;
+      border: 1.5px solid #68d391;
+      color: #276749;
+    }
+
+    .alert.error {
+      background: #fff5f5;
+      border: 1.5px solid #fc8181;
+      color: #c53030;
+    }
+
+    .alert.show { display: flex; }
+
+    .alert .icon { font-size: 18px; }
+
+    /* ── 데이터 테이블 카드 ── */
+    .table-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+
+    .table-header h2 {
+      font-size: 16px;
+      font-weight: 700;
+      color: #1a56a0;
+      border: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .record-count {
+      font-size: 13px;
+      color: #718096;
+      background: #edf2f7;
+      padding: 4px 10px;
+      border-radius: 12px;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    thead tr {
+      background: #1a56a0;
+      color: white;
+    }
+
+    thead th {
+      padding: 11px 14px;
+      text-align: left;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid #e2e8f0;
+      transition: background 0.15s;
+    }
+
+    tbody tr:hover { background: #ebf4ff; }
+    tbody tr:last-child { border-bottom: none; }
+
+    tbody td {
+      padding: 10px 14px;
+      color: #2d3748;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .badge.normal {
+      background: #f0fff4;
+      color: #276749;
+      border: 1px solid #9ae6b4;
+    }
+
+    .badge.abnormal {
+      background: #fff5f5;
+      color: #c53030;
+      border: 1px solid #feb2b2;
+    }
+
+    .empty-msg {
+      text-align: center;
+      padding: 36px;
+      color: #a0aec0;
+      font-size: 14px;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 20px;
+      color: #718096;
+      font-size: 13px;
+    }
+
+    /* ── AI 권고안 섹션 ── */
+    #symptomSection {
+      border: 1.5px dashed #d6bcfa;
+      background: #faf5ff;
+      border-radius: 8px;
+      padding: 16px 18px;
+      gap: 10px;
+    }
+
+    .btn-ai {
+      padding: 9px 20px;
+      background: linear-gradient(135deg, #553c9a, #805ad5);
+      color: white;
+      font-size: 13px;
+      font-weight: 700;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      align-self: flex-start;
+      transition: opacity 0.2s;
+      font-family: inherit;
+      letter-spacing: 0.2px;
+    }
+
+    .btn-ai:hover { opacity: 0.88; }
+    .btn-ai:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .ai-loading {
+      font-size: 13px;
+      color: #805ad5;
+      padding: 4px 0;
+    }
+
+    #aiResult {
+      border: 1.5px solid #d6bcfa;
+      border-radius: 7px;
+      overflow: hidden;
+    }
+
+    .ai-result-header {
+      background: linear-gradient(135deg, #553c9a, #805ad5);
+      color: white;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .ai-result-body {
+      padding: 14px 16px;
+      font-size: 13px;
+      line-height: 1.75;
+      color: #2d3748;
+      background: white;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>시설 점검 결과 입력 시스템</h1>
+  <p>한국수자원공사 · 점검 데이터는 이 PC에 자동으로 저장됩니다.</p>
+</header>
+
+<div class="container">
+
+  <!-- 입력 폼 -->
+  <div class="card">
+    <h2>점검 결과 입력</h2>
+    <form id="inspectionForm">
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label for="사업소">사업소 <span class="required">*</span></label>
+          <select id="사업소" name="사업소" required>
+            <option value="">-- 사업소 선택 --</option>
+            <option value="강남정수장">강남정수장</option>
+            <option value="뚝도정수장">뚝도정수장</option>
+            <option value="청주정수장">청주정수장</option>
+            <option value="팔당수도사업소">팔당수도사업소</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="설비명">설비명 <span class="required">*</span></label>
+          <input type="text" id="설비명" name="설비명" placeholder="예: 1호 취수펌프" required>
+        </div>
+
+        <div class="form-group">
+          <label for="점검일">점검일 <span class="required">*</span></label>
+          <input type="date" id="점검일" name="점검일" required>
+        </div>
+
+        <div class="form-group">
+          <label>이상유무 <span class="required">*</span></label>
+          <div class="radio-group">
+            <label class="normal">
+              <input type="radio" name="이상유무" value="정상" required> 정상
+            </label>
+            <label class="abnormal">
+              <input type="radio" name="이상유무" value="이상"> 이상
+            </label>
+          </div>
+        </div>
+
+        <!-- AI 권고안 섹션 (이상 선택 시 표시) -->
+        <div class="form-group full-width" id="symptomSection" style="display:none;">
+          <label for="증상설명">이상 증상 설명 <span class="required">*</span></label>
+          <textarea id="증상설명" placeholder="이상 증상을 구체적으로 입력하세요. (예: 1호 취수펌프 작동 중 이상 진동·소음 발생)"></textarea>
+          <button type="button" class="btn-ai" id="aiBtn">AI 권고안 받기</button>
+          <div class="ai-loading" id="aiLoading" style="display:none;">AI가 권고안을 생성하는 중입니다...</div>
+          <div id="aiResult" style="display:none;">
+            <div class="ai-result-header">AI 조치 권고안</div>
+            <div class="ai-result-body" id="aiResultText"></div>
+          </div>
+        </div>
+
+        <div class="form-group full-width">
+          <label for="조치내용">조치내용 <span class="optional">(선택)</span></label>
+          <textarea id="조치내용" name="조치내용" placeholder="이상이 있을 경우 조치한 내용을 입력하세요."></textarea>
+        </div>
+
+      </div>
+
+      <button type="submit" class="btn-submit" id="submitBtn">점검 결과 저장</button>
+
+      <div class="alert success" id="alertSuccess">
+        <span class="icon">✅</span>
+        <span id="alertMsg"></span>
+      </div>
+      <div class="alert error" id="alertError">
+        <span class="icon">❌</span>
+        <span id="alertErrMsg"></span>
+      </div>
+    </form>
+  </div>
+
+  <!-- 데이터 테이블 -->
+  <div class="card">
+    <div class="table-header">
+      <h2>저장된 점검 기록</h2>
+      <span class="record-count" id="recordCount">불러오는 중...</span>
+    </div>
+    <div class="table-wrapper">
+      <div class="loading" id="tableLoading">데이터를 불러오는 중입니다...</div>
+      <table id="dataTable" style="display:none;">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>사업소</th>
+            <th>설비명</th>
+            <th>점검일</th>
+            <th>이상유무</th>
+            <th>조치내용</th>
+            <th>저장시간</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+      <div class="empty-msg" id="emptyMsg" style="display:none;">
+        저장된 점검 기록이 없습니다.
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // 오늘 날짜를 기본값으로 설정
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('점검일').value = today;
+
+  // 이상유무 라디오 → 증상 입력창 토글
+  document.querySelectorAll('input[name="이상유무"]').forEach(radio => {
+    radio.addEventListener('change', function () {
+      const section = document.getElementById('symptomSection');
+      if (this.value === '이상') {
+        section.style.display = 'flex';
+      } else {
+        section.style.display = 'none';
+        document.getElementById('증상설명').value = '';
+        document.getElementById('aiResult').style.display = 'none';
+        document.getElementById('aiLoading').style.display = 'none';
+      }
+    });
+  });
+
+  // AI 권고안 받기
+  document.getElementById('aiBtn').addEventListener('click', async () => {
+    const symptom = document.getElementById('증상설명').value.trim();
+    if (!symptom) {
+      alert('이상 증상을 먼저 입력해주세요.');
+      return;
+    }
+
+    const btn = document.getElementById('aiBtn');
+    const loading = document.getElementById('aiLoading');
+    const resultBox = document.getElementById('aiResult');
+    const resultText = document.getElementById('aiResultText');
+
+    btn.disabled = true;
+    loading.style.display = 'block';
+    resultBox.style.display = 'none';
+
+    try {
+      const res = await fetch('/ai_recommend', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ symptom })
+      });
+      const data = await res.json();
+      resultText.textContent = data.success
+        ? data.recommendation
+        : '[오류] ' + (data.message || 'AI 호출에 실패했습니다.');
+    } catch (err) {
+      resultText.textContent = '[오류] 서버와 통신에 실패했습니다.';
+    }
+
+    loading.style.display = 'none';
+    resultBox.style.display = 'block';
+    btn.disabled = false;
+  });
+
+  // 알림 표시
+  function showAlert(type, message) {
+    document.getElementById('alertSuccess').classList.remove('show');
+    document.getElementById('alertError').classList.remove('show');
+    if (type === 'success') {
+      document.getElementById('alertMsg').textContent = message;
+      document.getElementById('alertSuccess').classList.add('show');
+    } else {
+      document.getElementById('alertErrMsg').textContent = message;
+      document.getElementById('alertError').classList.add('show');
+    }
+    setTimeout(() => {
+      document.getElementById('alertSuccess').classList.remove('show');
+      document.getElementById('alertError').classList.remove('show');
+    }, 5000);
+  }
+
+  // 테이블 렌더링
+  function renderTable(data) {
+    const tbody = document.getElementById('tableBody');
+    const table = document.getElementById('dataTable');
+    const empty = document.getElementById('emptyMsg');
+    const loading = document.getElementById('tableLoading');
+    const count = document.getElementById('recordCount');
+
+    loading.style.display = 'none';
+    count.textContent = `총 ${data.length}건`;
+
+    if (data.length === 0) {
+      table.style.display = 'none';
+      empty.style.display = 'block';
+      return;
+    }
+
+    empty.style.display = 'none';
+    table.style.display = 'table';
+
+    tbody.innerHTML = '';
+    // 최신순 정렬
+    const sorted = [...data].reverse();
+    sorted.forEach((row, idx) => {
+      const isAbnormal = row['이상유무'] === '이상';
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${data.length - idx}</td>
+        <td>${row['사업소'] || ''}</td>
+        <td>${row['설비명'] || ''}</td>
+        <td>${row['점검일'] || ''}</td>
+        <td><span class="badge ${isAbnormal ? 'abnormal' : 'normal'}">${row['이상유무'] || ''}</span></td>
+        <td>${row['조치내용'] || '-'}</td>
+        <td>${row['저장시간'] || ''}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // 데이터 불러오기
+  async function loadData() {
+    try {
+      const res = await fetch('/api/data');
+      const data = await res.json();
+      renderTable(data);
+    } catch (e) {
+      document.getElementById('tableLoading').textContent = '데이터를 불러오지 못했습니다.';
+    }
+  }
+
+  // 폼 제출
+  document.getElementById('inspectionForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = '저장 중...';
+
+    const formData = {
+      사업소: document.getElementById('사업소').value,
+      설비명: document.getElementById('설비명').value,
+      점검일: document.getElementById('점검일').value,
+      이상유무: document.querySelector('input[name="이상유무"]:checked')?.value || '',
+      조치내용: document.getElementById('조치내용').value.trim()
+    };
+
+    try {
+      const res = await fetch('/api/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData)
+      });
+      const result = await res.json();
+
+      if (result.success) {
+        showAlert('success', result.message);
+        // 폼 초기화 (사업소·날짜는 유지)
+        document.getElementById('설비명').value = '';
+        document.querySelectorAll('input[name="이상유무"]').forEach(r => r.checked = false);
+        document.getElementById('조치내용').value = '';
+        document.getElementById('symptomSection').style.display = 'none';
+        document.getElementById('증상설명').value = '';
+        document.getElementById('aiResult').style.display = 'none';
+        loadData();
+      } else {
+        showAlert('error', result.message || '저장에 실패했습니다.');
+      }
+    } catch (err) {
+      showAlert('error', '서버와 통신에 실패했습니다. 서버가 실행 중인지 확인하세요.');
+    }
+
+    btn.disabled = false;
+    btn.textContent = '점검 결과 저장';
+  });
+
+  // 페이지 로드 시 데이터 조회
+  loadData();
+</script>
+</body>
+</html>

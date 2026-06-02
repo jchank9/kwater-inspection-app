@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+pip-log.txt
+pip-delete-this-directory.txt
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Kwater Data & Log & Keys (보안 관리)
+data.json
+log.txt
+*.bat
+
+# AI Tools
+prompt/
+study/
+tools/
+.gemini/
+.git/
